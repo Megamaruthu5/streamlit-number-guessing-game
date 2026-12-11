@@ -1,40 +1,59 @@
-import streamlit as st
-import random
 
-# Initialize session state variables
-if "random_number" not in st.session_state:
-    st.session_state.random_number = random.randint(1, 100)
+import random
+import streamlit as st
+
+st.set_page_config(
+    page_title="Number Guessing Game",
+    page_icon="🎯",
+    layout="centered"
+)
+
+# Initialize game state
+if "secret_number" not in st.session_state:
+    st.session_state.secret_number = random.randint(1, 100)
+
 if "attempts" not in st.session_state:
     st.session_state.attempts = 0
+
 if "game_over" not in st.session_state:
     st.session_state.game_over = False
 
-# Title and instructions
-st.title("Number Guessing Game")
-st.write("I'm thinking of a number between 1 and 100. Can you guess what it is?")
+if "message" not in st.session_state:
+    st.session_state.message = "Make your first guess!"
 
-# Input from the user
-guess = st.number_input("Enter your guess:", min_value=1, max_value=100, step=1)
+# Game interface
+st.title("🎯 Number Guessing Game")
+st.write("I'm thinking of a number between 1 and 100. Can you guess it?")
 
-# Button to submit the guess
-if st.button("Submit Guess"):
-    if not st.session_state.game_over:
-        st.session_state.attempts += 1
-        if guess < st.session_state.random_number:
-            st.write("Your guess is too low! Try again.")
-        elif guess > st.session_state.random_number:
-            st.write("Your guess is too high! Try again.")
-        else:
-            st.write(f"Congratulations! You guessed the number in {st.session_state.attempts} attempts.")
-            st.session_state.game_over = True
+guess = st.number_input(
+    "Enter your guess:",
+    min_value=1,
+    max_value=100,
+    step=1
+)
 
-# Restart the game
+if st.button("Submit Guess", disabled=st.session_state.game_over):
+    st.session_state.attempts += 1
+
+    if guess < st.session_state.secret_number:
+        st.session_state.message = "📉 Too low! Try again."
+    elif guess > st.session_state.secret_number:
+        st.session_state.message = "📈 Too high! Try again."
+    else:
+        st.session_state.message = (
+            f"🎉 Correct! You guessed the number "
+            f"in {st.session_state.attempts} attempts."
+        )
+        st.session_state.game_over = True
+
+st.info(st.session_state.message)
+
+st.write(f"**Attempts:** {st.session_state.attempts}")
+
 if st.session_state.game_over:
-    if st.button("Play Again"):
-        st.session_state.random_number = random.randint(1, 100)
+    if st.button("🔄 Play Again"):
+        st.session_state.secret_number = random.randint(1, 100)
         st.session_state.attempts = 0
         st.session_state.game_over = False
-        st.write("New game started! Guess a new number.")
-
-# Display number of attempts
-st.write(f"Number of attempts: {st.session_state.attempts}")
+        st.session_state.message = "New game started! Make your first guess."
+        st.rerun()
