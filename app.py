@@ -1,6 +1,6 @@
 
-import random
 import streamlit as st
+from game import generate_secret_number, check_guess
 
 st.set_page_config(
     page_title="Number Guessing Game",
@@ -10,7 +10,7 @@ st.set_page_config(
 
 # Initialize game state
 if "secret_number" not in st.session_state:
-    st.session_state.secret_number = random.randint(1, 100)
+    st.session_state.secret_number = generate_secret_number()
 
 if "attempts" not in st.session_state:
     st.session_state.attempts = 0
@@ -21,9 +21,10 @@ if "game_over" not in st.session_state:
 if "message" not in st.session_state:
     st.session_state.message = "Make your first guess!"
 
-# Game interface
+# Application interface
 st.title("🎯 Number Guessing Game")
-st.write("I'm thinking of a number between 1 and 100. Can you guess it?")
+
+st.write("Guess the secret number between 1 and 100!")
 
 guess = st.number_input(
     "Enter your guess:",
@@ -33,16 +34,24 @@ guess = st.number_input(
 )
 
 if st.button("Submit Guess", disabled=st.session_state.game_over):
+
     st.session_state.attempts += 1
 
-    if guess < st.session_state.secret_number:
+    result = check_guess(
+        guess,
+        st.session_state.secret_number
+    )
+
+    if result == "low":
         st.session_state.message = "📉 Too low! Try again."
-    elif guess > st.session_state.secret_number:
+
+    elif result == "high":
         st.session_state.message = "📈 Too high! Try again."
+
     else:
         st.session_state.message = (
-            f"🎉 Correct! You guessed the number "
-            f"in {st.session_state.attempts} attempts."
+            f"🎉 Correct! You won in "
+            f"{st.session_state.attempts} attempts!"
         )
         st.session_state.game_over = True
 
@@ -51,9 +60,12 @@ st.info(st.session_state.message)
 st.write(f"**Attempts:** {st.session_state.attempts}")
 
 if st.session_state.game_over:
+
     if st.button("🔄 Play Again"):
-        st.session_state.secret_number = random.randint(1, 100)
+
+        st.session_state.secret_number = generate_secret_number()
         st.session_state.attempts = 0
         st.session_state.game_over = False
-        st.session_state.message = "New game started! Make your first guess."
+        st.session_state.message = "New game started!"
+
         st.rerun()
